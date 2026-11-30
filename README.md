@@ -27,6 +27,12 @@ biomarkerKB/
 python3 download_data.py
 ```
 
+If the site gives you an SSL cert error and you want to bypass:
+
+```
+python download_data.py --insecure
+```
+
 ### Dataset reference (direct download)
 
 The reviewed datasets for the current release live under this directory:
