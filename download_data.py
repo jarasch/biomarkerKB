@@ -14,6 +14,7 @@ fetched (bcoid, title, filename, filetype, source URL, size, description).
 
 import json
 import os
+import ssl
 import sys
 import time
 import urllib.request
@@ -30,6 +31,9 @@ HEADERS = {
     "User-Agent": "biomarkerkb-downloader/1.0",
 }
 
+# Set to an unverified context by --insecure; None means default verification.
+SSL_CONTEXT = None
+
 
 def post_json(url, payload, retries=3, timeout=60):
     """POST a JSON body and return the parsed JSON response."""
@@ -38,7 +42,7 @@ def post_json(url, payload, retries=3, timeout=60):
     for attempt in range(1, retries + 1):
         try:
             req = urllib.request.Request(url, data=data, headers=HEADERS, method="POST")
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with urllib.request.urlopen(req, timeout=timeout, context=SSL_CONTEXT) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except (urllib.error.URLError, TimeoutError) as e:
             last_err = e
@@ -52,7 +56,8 @@ def download_file(url, dest, retries=3, timeout=300):
     for attempt in range(1, retries + 1):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
-            with urllib.request.urlopen(req, timeout=timeout) as resp, open(dest, "wb") as fh:
+            with urllib.request.urlopen(req, timeout=timeout, context=SSL_CONTEXT) as resp, \
+                    open(dest, "wb") as fh:
                 while True:
                     chunk = resp.read(1 << 16)
                     if not chunk:
@@ -66,6 +71,11 @@ def download_file(url, dest, retries=3, timeout=300):
 
 
 def main():
+    global SSL_CONTEXT
+    if "--insecure" in sys.argv[1:]:
+        print("WARNING: SSL certificate verification is disabled.\n")
+        SSL_CONTEXT = ssl._create_unverified_context()
+
     os.makedirs(DATA_DIR, exist_ok=True)
 
     print("Fetching dataset catalog ...")

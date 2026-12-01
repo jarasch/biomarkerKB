@@ -1,2 +1,4 @@
 neo4j>=5.28
 python-dotenv>=1.0
+numpy
+tiktoken
