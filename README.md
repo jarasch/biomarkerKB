@@ -30,7 +30,7 @@ python3 download_data.py
 If the site gives you an SSL cert error and you want to bypass:
 
 ```
-python download_data.py --insecure
+uv run python download_data.py --insecure
 ```
 
 ### Dataset reference (direct download)
@@ -109,16 +109,16 @@ See `data/manifest.json` for the full machine-readable index.
 TSVs and MERGEs a property graph.
 
 ```bash
-python3 db.py                       # verify connectivity
-python3 load_graph.py --constraints # create constraints/indexes only
-python3 load_graph.py --limit 5000  # smoke test on the first 5k rows
-python3 load_graph.py               # full masterlist load (~818k rows)
-python3 load_graph.py --snps        # add (:Biomarker)-[:IS]->(:SNP) from clinvar
-python3 load_graph.py --doid        # add (:DOID)-[:IS_A]->(:DOID) from doid.obo
-python3 load_graph.py --genes       # add (:Biomarker)-[:ASSOCIATED_WITH]->(:Gene)
-python3 load_graph.py --skip-masterlist --cgi   # load biomarkers_cgi.tsv (see below)
-python3 load_graph.py --xrefs       # also load xrefs.tsv (~5.3M rows)
-python3 load_graph.py --wipe        # DETACH DELETE everything first (danger)
+uv run python db.py                       # verify connectivity
+uv run python load_graph.py --constraints # create constraints/indexes only
+uv run python load_graph.py --limit 5000  # smoke test on the first 5k rows
+uv run python load_graph.py               # full masterlist load (~818k rows)
+uv run python load_graph.py --snps        # add (:Biomarker)-[:IS]->(:SNP) from clinvar
+uv run python load_graph.py --doid        # add (:DOID)-[:IS_A]->(:DOID) from doid.obo
+uv run python load_graph.py --genes       # add (:Biomarker)-[:ASSOCIATED_WITH]->(:Gene)
+uv run python load_graph.py --skip-masterlist --cgi   # load biomarkers_cgi.tsv (see below)
+uv run python load_graph.py --xrefs       # also load xrefs.tsv (~5.3M rows)
+uv run python load_graph.py --wipe        # DETACH DELETE everything first (danger)
 ```
 
 The loader batches rows (`--batch-size`, default 5000) into `UNWIND ... MERGE`
